@@ -1,3 +1,11 @@
+## Unreleased
+
+* android: add `createFragmentArguments()` and `getEngineId()` so Jetpack Compose hosts can show the
+  Flutter screen with `AndroidFragment` (see README, "Android with Jetpack Compose")
+* android: `clearFragment()` no longer throws when called after the Activity saved its state or was
+  destroyed (e.g. from a Compose `onRelease` during rotation)
+* android: a fragment being destroyed no longer clears the `lastview` of the fragment that replaced it
+
 ## 1.0.0
 
 * stable release

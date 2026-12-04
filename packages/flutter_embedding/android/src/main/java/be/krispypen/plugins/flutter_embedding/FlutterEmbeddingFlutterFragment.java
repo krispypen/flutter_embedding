@@ -99,14 +99,19 @@ public class FlutterEmbeddingFlutterFragment extends FlutterFragment {
 
     @Override
     public void onDestroy() {
-         if (lastview != null) {
-            lastview.clear();
-        }
         super.onDestroy();
     }
 
     @Override
     public void onDestroyView() {
+        // Only clear lastview when it is ours: when the host swaps fragments (e.g. Compose
+        // AndroidFragment on navigation), the new fragment can create its view before the old
+        // one is destroyed. getView() is still set here, and null again in onDestroy().
+        WeakReference<View> current = lastview;
+        View view = getView();
+        if (current != null && view != null && current.get() == view) {
+            current.clear();
+        }
         super.onDestroyView();
     }
 }
