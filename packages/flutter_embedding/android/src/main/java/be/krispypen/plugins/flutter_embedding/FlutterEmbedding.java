@@ -1,6 +1,7 @@
 package be.krispypen.plugins.flutter_embedding;
 
 import android.content.Context;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -330,6 +331,50 @@ public class FlutterEmbedding implements MethodChannel.MethodCallHandler {
         });
     }
 
+    /**
+     * The id under which the pre-warmed engine is stored in {@link FlutterEngineCache}.
+     */
+    @NonNull
+    public String getEngineId() {
+        return FlutterEmbedding.ENGINE_ID;
+    }
+
+    /**
+     * Arguments for a {@link FlutterEmbeddingFlutterFragment} (or subclass) that renders the cached
+     * engine, for hosts that create and own the fragment themselves instead of calling
+     * {@link #getOrCreateFragment}.
+     *
+     * <p>Use this from Jetpack Compose with {@code AndroidFragment} from
+     * {@code androidx.fragment:fragment-compose} (1.8+). That ties the fragment to the
+     * composition: it is added when the composable enters, removed when it leaves, and its state
+     * is saved and restored across configuration changes and the back stack. Do not mix it with
+     * {@link #getOrCreateFragment} / {@link #clearFragment} for the same screen.
+     *
+     * <pre>{@code
+     * AndroidFragment<FlutterEmbeddingFlutterFragment>(
+     *     modifier = Modifier.fillMaxSize(),
+     *     arguments = FlutterEmbedding.instance().createFragmentArguments(),
+     * )
+     * }</pre>
+     */
+    @NonNull
+    public Bundle createFragmentArguments() {
+        return createFragmentArguments(FlutterEmbeddingFlutterFragment.class);
+    }
+
+    /**
+     * Same as {@link #createFragmentArguments()} for a {@link FlutterEmbeddingFlutterFragment}
+     * subclass.
+     */
+    @NonNull
+    public Bundle createFragmentArguments(@NonNull Class<? extends FlutterEmbeddingFlutterFragment> subclass) {
+        FlutterEmbeddingFlutterFragment fragment = new FlutterFragment.CachedEngineFragmentBuilder(subclass, FlutterEmbedding.ENGINE_ID)
+                .shouldAutomaticallyHandleOnBackPressed(false)
+                .build();
+        Bundle arguments = fragment.getArguments();
+        return arguments != null ? arguments : new Bundle();
+    }
+
     public FlutterEmbeddingFlutterFragment getFragment(@NonNull FragmentActivity activity) {
         FragmentManager fragmentManager = activity.getSupportFragmentManager();
 
@@ -400,7 +445,17 @@ public class FlutterEmbedding implements MethodChannel.MethodCallHandler {
         FlutterFragment flutterFragment = getFragment(activity);
         if (flutterFragment != null) {
             Runner clearFragment = () -> {
-                fragmentManager.beginTransaction().remove(flutterFragment).commitNow();
+                // Hosts can call this from a teardown callback (e.g. a Compose onRelease/onDispose)
+                // that runs after the Activity saved its state or was destroyed, for example on
+                // rotation. commitNow() throws IllegalStateException then.
+                if (fragmentManager.isDestroyed()) {
+                    return;
+                }
+                if (fragmentManager.isStateSaved()) {
+                    fragmentManager.beginTransaction().remove(flutterFragment).commitNowAllowingStateLoss();
+                } else {
+                    fragmentManager.beginTransaction().remove(flutterFragment).commitNow();
+                }
             };
 
             if (UiThreadUtil.isOnUiThread()) {

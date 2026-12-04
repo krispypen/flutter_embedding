@@ -187,6 +187,34 @@ public class MainActivity extends FragmentActivity implements HandoverResponderI
 }
 ```
 
+#### Android with Jetpack Compose
+
+In a Compose-only host (e.g. Navigation 3), do **not** wrap `getOrCreateFragment` in an
+`AndroidView` + `FragmentContainerView`. That adds the fragment to the Activity's
+`FragmentManager`, while its container belongs to the composition, so the two get out of sync:
+white screens after navigating back or re-entering the screen, a white screen after rotation, and
+an `IllegalStateException` when the fragment is removed after the Activity saved its state.
+
+Let the composition own the fragment instead, with `AndroidFragment` from
+`androidx.fragment:fragment-compose` (1.8 or later). The host Activity must be a
+`FragmentActivity` (e.g. `AppCompatActivity`).
+
+```kotlin
+// build.gradle: implementation("androidx.fragment:fragment-compose:1.8.9")
+
+@Composable
+fun FlutterScreen() {
+    AndroidFragment<FlutterEmbeddingFlutterFragment>(
+        modifier = Modifier.fillMaxSize(),
+        arguments = FlutterEmbedding.instance().createFragmentArguments(),
+    )
+}
+```
+
+The fragment is added when the composable enters, removed when it leaves, and its state is saved
+and restored across rotation and the back stack. The cached engine keeps running in between. Do not
+call `getOrCreateFragment` / `clearFragment` for a screen hosted this way.
+
 #### iOS
 
 ```swift
