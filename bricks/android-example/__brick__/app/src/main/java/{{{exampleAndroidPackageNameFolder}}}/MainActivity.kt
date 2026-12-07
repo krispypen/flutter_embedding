@@ -1,5 +1,6 @@
 package {{exampleAndroidPackageName}}
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
@@ -30,6 +31,13 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val KEY_ENGINE_RUNNING = "engine_running"
         private const val KEY_FLUTTER_VIEW_VISIBLE = "flutter_view_visible"
+
+        // The CommunicationView that started the engine: the engine's handover service (exit and the
+        // other handovers to the host) belongs to it, so it lives as long as the engine and outlives a
+        // recreated Activity (dark mode, language, ...). Point it at the current Activity in onCreate,
+        // otherwise those handovers still go to the destroyed one.
+        @SuppressLint("StaticFieldLeak")
+        private var engineCommunicationView: CommunicationView? = null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +45,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         setupViews()
+        if ({{flutterEmbeddingName}}.instance().getEngine() != null) {
+            engineCommunicationView?.setMainActivity(this)
+        }
         setupButtons()
         setupResponsiveLayout()
         
@@ -185,6 +196,7 @@ class MainActivity : AppCompatActivity() {
         communicationView.startEngine { success, error ->
             runOnUiThread {
                 if (success) {
+                    engineCommunicationView = communicationView
                     // Hide "Start Flutter Engine" button and show "Stop Flutter Engine" button
                     startEngineButton.visibility = View.GONE
                     stopEngineButton.visibility = View.VISIBLE
@@ -272,6 +284,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopEngine(view: View) {
         {{flutterEmbeddingName}}.instance().stopEngine()
+        engineCommunicationView = null
 
         // Show "Start Flutter Engine" button and hide "Stop Flutter Engine" button
         startEngineButton.visibility = View.VISIBLE

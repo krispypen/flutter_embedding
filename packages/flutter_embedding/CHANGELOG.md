@@ -8,6 +8,8 @@
 * android example: the base example app is set up for Jetpack Compose; `example_module` has an
   `android-compose` example patch brick (Compose `MainActivity`, Flutter screen in `AndroidFragment`)
 * android example: fix `example_module`'s `android` example patch brick for the generated package name
+* android example: handovers such as exit reach the current Activity after it was recreated (dark mode,
+  language, ...) instead of the destroyed one
 
 ## 1.0.0
 

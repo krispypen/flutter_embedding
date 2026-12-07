@@ -1,5 +1,6 @@
 package {{exampleAndroidPackageName}}
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -65,6 +66,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(if (engineAlive) savedInstanceState else null)
 
         engineRunning = engineAlive
+        if (engineAlive) {
+            engineCommunicationView?.setMainActivity(this)
+        }
         flutterInView = engineAlive && savedInstanceState?.getBoolean(KEY_FLUTTER_IN_VIEW) == true
 
         setContent {
@@ -191,6 +195,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 engineRunning = success
                 if (success) {
+                    engineCommunicationView = communicationView
                     Log.d(TAG, "Successfully started engine")
                 } else {
                     Log.e(TAG, "Error when starting engine: $error")
@@ -203,6 +208,7 @@ class MainActivity : AppCompatActivity() {
     private fun stopEngine() {
         flutterInView = false
         {{flutterEmbeddingName}}.instance().stopEngine()
+        engineCommunicationView = null
         engineRunning = false
     }
 
@@ -218,5 +224,12 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val KEY_FLUTTER_IN_VIEW = "flutter_in_view"
+
+        // The CommunicationView that started the engine: the engine's handover service (exit and the
+        // other handovers to the host) belongs to it, so it lives as long as the engine and outlives a
+        // recreated Activity (dark mode, language, ...). Point it at the current Activity in onCreate,
+        // otherwise those handovers still go to the destroyed one.
+        @SuppressLint("StaticFieldLeak")
+        private var engineCommunicationView: CommunicationView? = null
     }
 }
