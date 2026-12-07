@@ -5,6 +5,9 @@
 * android: `clearFragment()` no longer throws when called after the Activity saved its state or was
   destroyed (e.g. from a Compose `onRelease` during rotation)
 * android: a fragment being destroyed no longer clears the `lastview` of the fragment that replaced it
+* android example: the base example app is set up for Jetpack Compose; `example_module` has an
+  `android-compose` example patch brick (Compose `MainActivity`, Flutter screen in `AndroidFragment`)
+* android example: fix `example_module`'s `android` example patch brick for the generated package name
 
 ## 1.0.0
 

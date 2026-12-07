@@ -215,6 +215,23 @@ The fragment is added when the composable enters, removed when it leaves, and it
 and restored across rotation and the back stack. The cached engine keeps running in between. Do not
 call `getOrCreateFragment` / `clearFragment` for a screen hosted this way.
 
+When Android kills the process while the app is in the background, the engine is gone (it only lives in
+memory, with the start params it was started with), but Android restores the Activity's saved state,
+including the Flutter fragment, which then fails with "The requested cached FlutterEngine did not
+exist". Check the engine before restoring, and start the engine again (or send the user back to where
+it is started) when it is gone:
+
+```kotlin
+override fun onCreate(savedInstanceState: Bundle?) {
+    val engineRunning = FlutterEmbedding.instance().getEngine() != null
+    super.onCreate(if (engineRunning) savedInstanceState else null)
+    // ...
+}
+```
+
+`packages/example_module/embedding/example_patch_bricks/android-compose` is an example patch brick that
+generates a Compose example app doing all of the above.
+
 #### iOS
 
 ```swift

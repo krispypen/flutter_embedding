@@ -344,6 +344,12 @@ flutter_embedding:
 
 The patch brick will be applied after the base example app is generated, allowing you to add custom code or modify generated files.
 
+The base Android example app has a View-based `MainActivity` and is set up for Jetpack Compose (Compose
+compiler plugin and libraries, including `androidx.fragment:fragment-compose`), so a patch brick can replace
+`MainActivity.kt` with a Compose one. See `example_module/embedding/example_patch_bricks/android-compose`: it
+shows the Flutter screen with `AndroidFragment`, as described in the `flutter_embedding` README ("Android
+with Jetpack Compose").
+
 ## Prerequisites
 
 - Flutter SDK

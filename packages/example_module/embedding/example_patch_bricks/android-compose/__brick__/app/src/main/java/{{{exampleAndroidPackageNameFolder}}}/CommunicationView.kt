@@ -1,4 +1,4 @@
-package com.flutterembeddingexample
+package {{exampleAndroidPackageName}}
 
 import HandoversToFlutterServiceOuterClass
 import HandoversToHostServiceOuterClass
@@ -17,7 +17,7 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
-import be.krispypen.plugins.flutter_embedding.CompletionHandler
+import {{flutterEmbeddingPackageName}}.CompletionHandler
 import {{flutterEmbeddingPackageName}}.{{flutterEmbeddingName}}
 import io.grpc.stub.StreamObserver
 import java.lang.ref.WeakReference
